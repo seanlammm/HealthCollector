@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "version": 2,
+  "purpose": "当前默认采集范围（集合版本 2）：iPhone 与 watchOS 手表共用的 11 类，v2 新增 HRV RMSSD。修改本文件后需提升 version，并按 CollectionCoordinator 的迁移逻辑升级；重跑 scripts/generate_type_inventory.py 更新 docs/healthkit-type-inventory.md。v1→v2 只补开新增类型，保留此前手动启停；更旧或新库按当前默认集合迁移。",
+  "keys": [
+    "HKQuantityTypeIdentifierHeartRate",
+    "HKQuantityTypeIdentifierRestingHeartRate",
+    "HKQuantityTypeIdentifierHeartRateVariabilitySDNN",
+    "HKQuantityTypeIdentifierHeartRateVariabilityRMSSD",
+    "special.workout",
+    "HKQuantityTypeIdentifierActiveEnergyBurned",
+    "HKQuantityTypeIdentifierStepCount",
+    "HKCategoryTypeIdentifierSleepAnalysis",
+    "HKQuantityTypeIdentifierRespiratoryRate",
+    "HKQuantityTypeIdentifierAppleSleepingWristTemperature",
+    "HKQuantityTypeIdentifierOxygenSaturation"
+  ]
+}

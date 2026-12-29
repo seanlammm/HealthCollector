@@ -1,0 +1,3030 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>HealthCollector</title><style>body{font:17px/1.7 system-ui;margin:4vw auto;width:90%;max-width:960px;color:#163742}table,pre{display:block;overflow:auto}td{min-width:10em;border-bottom:1px solid #ddd}a{color:#076b70}</style><a href='进度看板.html'>项目看板</a>
+<h1 id="healthkit-类型清单全量注册表与默认采集范围">HealthKit
+类型清单（全量注册表与默认采集范围）</h1>
+<blockquote>
+<p>本文件由脚本生成，不要手工编辑。
+生成命令：<code>python3 scripts/generate_type_inventory.py</code>
+一致性校验：<code>python3 scripts/generate_type_inventory.py --check</code>（CI/提交前使用）</p>
+</blockquote>
+<ul>
+<li>注册表版本：<code>1.0.0+sdk27.2</code>（SDK 27.2）</li>
+<li>注册表条目：225 项；默认采集范围：11 项（集合版本 2）</li>
+<li>数据来源：<code>HealthCollector/Resources/TypeRegistry.json</code>、<code>HealthCollector/Resources/DefaultTypeSelection.json</code></li>
+</ul>
+<h2 id="一默认采集的-11-类">一、默认采集的 11 类</h2>
+<p>当前 iPhone 与 watchOS 默认只申请/采集以下 11 类（集合版本
+2）；其余类型保留历史样本，但默认不新增采集。</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">序号</th>
+<th>中文名</th>
+<th>key</th>
+<th>家族</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>心率</td>
+<td><code>HKQuantityTypeIdentifierHeartRate</code></td>
+<td>数值指标</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>静息心率</td>
+<td><code>HKQuantityTypeIdentifierRestingHeartRate</code></td>
+<td>数值指标</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>心率变异性 SDNN</td>
+<td><code>HKQuantityTypeIdentifierHeartRateVariabilitySDNN</code></td>
+<td>数值指标</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>心率变异性 RMSSD</td>
+<td><code>HKQuantityTypeIdentifierHeartRateVariabilityRMSSD</code></td>
+<td>数值指标</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>训练</td>
+<td><code>special.workout</code></td>
+<td>特殊对象</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>活动能量消耗</td>
+<td><code>HKQuantityTypeIdentifierActiveEnergyBurned</code></td>
+<td>数值指标</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>步数</td>
+<td><code>HKQuantityTypeIdentifierStepCount</code></td>
+<td>数值指标</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>睡眠状态区间及分期</td>
+<td><code>HKCategoryTypeIdentifierSleepAnalysis</code></td>
+<td>分类、症状与事件</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>呼吸频率</td>
+<td><code>HKQuantityTypeIdentifierRespiratoryRate</code></td>
+<td>数值指标</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>睡眠腕温</td>
+<td><code>HKQuantityTypeIdentifierAppleSleepingWristTemperature</code></td>
+<td>数值指标</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td>血氧饱和度</td>
+<td><code>HKQuantityTypeIdentifierOxygenSaturation</code></td>
+<td>数值指标</td>
+</tr>
+</tbody>
+</table>
+<h2 id="二如何调整读取类别">二、如何调整读取类别</h2>
+<ol type="1">
+<li><strong>App 内逐项调整（最快，立即生效）</strong>：类型目录 →
+选中类型 →
+打开/关闭“启用”。只有已启用的类型会进入下一次授权请求、observer
+注册与采集；关闭不会删除已采集的历史样本。</li>
+<li><strong>调整默认集合（影响新安装与旧库升级）</strong>：修改
+<code>HealthCollector/Resources/DefaultTypeSelection.json</code> 的
+<code>keys</code>，并把 <code>version</code> 加
+1；重跑本脚本更新文档；重新构建。旧库启动时检测到版本提升会按
+<code>CollectionCoordinator</code> 的迁移规则升级：v1→v2 只补开新增的
+HRV RMSSD
+并保留此前手动启停；新库或更早旧库按当前集合重设一次，之后仍尊重用户手动启停。</li>
+<li><strong>临时放开普通组（慎用）</strong>：总览/类型目录/设置里的“启用普通组”需要二次确认，会启用全部普通类型（约
+200
+项），下一次“请求读取权限”会向系统申请这些类型的读取授权。临床、凭证、附件仍需单独启用。</li>
+</ol>
+<p>说明：</p>
+<ul>
+<li>本清单是注册表全量，不代表都会采集；“默认启用”列只标出当前默认集合。</li>
+<li><code>watchOS 禁止</code>
+为“是”的类型不会在手表端申请（手表端只申请手表可用子集）。</li>
+<li>导出包 <code>samples/</code>
+只包含实际采集到的类型；<code>type_catalog.json</code>
+仍登记完整注册表。</li>
+</ul>
+<h2 id="三全量类型清单按家族分组">三、全量类型清单（按家族分组）</h2>
+<h3 id="数值指标121-项">数值指标（121 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">序号</th>
+<th>中文名</th>
+<th>key</th>
+<th>identifier</th>
+<th>分组</th>
+<th>iOS 最低</th>
+<th>watchOS 最低</th>
+<th>watchOS 禁止</th>
+<th>实现状态</th>
+<th style="text-align: center;">默认启用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>NikeFuel 活动点数</td>
+<td><code>HKQuantityTypeIdentifierNikeFuel</code></td>
+<td><code>HKQuantityTypeIdentifierNikeFuel</code></td>
+<td>Fitness</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>一分钟心率恢复</td>
+<td><code>HKQuantityTypeIdentifierHeartRateRecoveryOneMinute</code></td>
+<td><code>HKQuantityTypeIdentifierHeartRateRecoveryOneMinute</code></td>
+<td>Heart</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>上楼速度</td>
+<td><code>HKQuantityTypeIdentifierStairAscentSpeed</code></td>
+<td><code>HKQuantityTypeIdentifierStairAscentSpeed</code></td>
+<td>Mobility</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>下楼速度</td>
+<td><code>HKQuantityTypeIdentifierStairDescentSpeed</code></td>
+<td><code>HKQuantityTypeIdentifierStairDescentSpeed</code></td>
+<td>Mobility</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>估算训练用力评分</td>
+<td><code>HKQuantityTypeIdentifierEstimatedWorkoutEffortScore</code></td>
+<td><code>HKQuantityTypeIdentifierEstimatedWorkoutEffortScore</code></td>
+<td>Fitness</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>体温</td>
+<td><code>HKQuantityTypeIdentifierBodyTemperature</code></td>
+<td><code>HKQuantityTypeIdentifierBodyTemperature</code></td>
+<td>Vital Signs</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>体脂率</td>
+<td><code>HKQuantityTypeIdentifierBodyFatPercentage</code></td>
+<td><code>HKQuantityTypeIdentifierBodyFatPercentage</code></td>
+<td>Body Measurements</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>体重</td>
+<td><code>HKQuantityTypeIdentifierBodyMass</code></td>
+<td><code>HKQuantityTypeIdentifierBodyMass</code></td>
+<td>Body Measurements</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>全身活动时间</td>
+<td><code>HKQuantityTypeIdentifierAppleMoveTime</code></td>
+<td><code>HKQuantityTypeIdentifierAppleMoveTime</code></td>
+<td>Fitness</td>
+<td>14.5</td>
+<td>7.4</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>六分钟步行测试距离</td>
+<td><code>HKQuantityTypeIdentifierSixMinuteWalkTestDistance</code></td>
+<td><code>HKQuantityTypeIdentifierSixMinuteWalkTestDistance</code></td>
+<td>Mobility</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td>划船距离</td>
+<td><code>HKQuantityTypeIdentifierDistanceRowing</code></td>
+<td><code>HKQuantityTypeIdentifierDistanceRowing</code></td>
+<td>Fitness</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td>划船速度</td>
+<td><code>HKQuantityTypeIdentifierRowingSpeed</code></td>
+<td><code>HKQuantityTypeIdentifierRowingSpeed</code></td>
+<td>Fitness</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td>单不饱和脂肪摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryFatMonounsaturated</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryFatMonounsaturated</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td>叶酸摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryFolate</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryFolate</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td>吸入器使用次数</td>
+<td><code>HKQuantityTypeIdentifierInhalerUsage</code></td>
+<td><code>HKQuantityTypeIdentifierInhalerUsage</code></td>
+<td>Respiratory</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td>呼吸频率</td>
+<td><code>HKQuantityTypeIdentifierRespiratoryRate</code></td>
+<td><code>HKQuantityTypeIdentifierRespiratoryRate</code></td>
+<td>Respiratory</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td>呼气峰值流量</td>
+<td><code>HKQuantityTypeIdentifierPeakExpiratoryFlowRate</code></td>
+<td><code>HKQuantityTypeIdentifierPeakExpiratoryFlowRate</code></td>
+<td>Respiratory</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">18</td>
+<td>咖啡因摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryCaffeine</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryCaffeine</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">19</td>
+<td>基础体温</td>
+<td><code>HKQuantityTypeIdentifierBasalBodyTemperature</code></td>
+<td><code>HKQuantityTypeIdentifierBasalBodyTemperature</code></td>
+<td>Reproductive Health</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20</td>
+<td>外周灌注指数</td>
+<td><code>HKQuantityTypeIdentifierPeripheralPerfusionIndex</code></td>
+<td><code>HKQuantityTypeIdentifierPeripheralPerfusionIndex</code></td>
+<td>Heart</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">21</td>
+<td>多不饱和脂肪摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryFatPolyunsaturated</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryFatPolyunsaturated</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">22</td>
+<td>心率</td>
+<td><code>HKQuantityTypeIdentifierHeartRate</code></td>
+<td><code>HKQuantityTypeIdentifierHeartRate</code></td>
+<td>Heart</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">23</td>
+<td>心率变异性 RMSSD</td>
+<td><code>HKQuantityTypeIdentifierHeartRateVariabilityRMSSD</code></td>
+<td><code>HKQuantityTypeIdentifierHeartRateVariabilityRMSSD</code></td>
+<td>Heart</td>
+<td>27.0</td>
+<td>27.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">24</td>
+<td>心率变异性 SDNN</td>
+<td><code>HKQuantityTypeIdentifierHeartRateVariabilitySDNN</code></td>
+<td><code>HKQuantityTypeIdentifierHeartRateVariabilitySDNN</code></td>
+<td>Heart</td>
+<td>11.0</td>
+<td>4.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">25</td>
+<td>总脂肪摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryFatTotal</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryFatTotal</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">26</td>
+<td>房颤负荷</td>
+<td><code>HKQuantityTypeIdentifierAtrialFibrillationBurden</code></td>
+<td><code>HKQuantityTypeIdentifierAtrialFibrillationBurden</code></td>
+<td>Heart</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">27</td>
+<td>攀爬楼层数</td>
+<td><code>HKQuantityTypeIdentifierFlightsClimbed</code></td>
+<td><code>HKQuantityTypeIdentifierFlightsClimbed</code></td>
+<td>Fitness</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">28</td>
+<td>收缩压</td>
+<td><code>HKQuantityTypeIdentifierBloodPressureSystolic</code></td>
+<td><code>HKQuantityTypeIdentifierBloodPressureSystolic</code></td>
+<td>Other</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">29</td>
+<td>日光下时间</td>
+<td><code>HKQuantityTypeIdentifierTimeInDaylight</code></td>
+<td><code>HKQuantityTypeIdentifierTimeInDaylight</code></td>
+<td>Other</td>
+<td>17.0</td>
+<td>10.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">30</td>
+<td>最大摄氧量</td>
+<td><code>HKQuantityTypeIdentifierVO2Max</code></td>
+<td><code>HKQuantityTypeIdentifierVO2Max</code></td>
+<td>Heart</td>
+<td>11.0</td>
+<td>4.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">31</td>
+<td>核黄素 B2 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryRiboflavin</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryRiboflavin</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">32</td>
+<td>桨类运动距离</td>
+<td><code>HKQuantityTypeIdentifierDistancePaddleSports</code></td>
+<td><code>HKQuantityTypeIdentifierDistancePaddleSports</code></td>
+<td>Fitness</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">33</td>
+<td>桨类运动速度</td>
+<td><code>HKQuantityTypeIdentifierPaddleSportsSpeed</code></td>
+<td><code>HKQuantityTypeIdentifierPaddleSportsSpeed</code></td>
+<td>Fitness</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">34</td>
+<td>步数</td>
+<td><code>HKQuantityTypeIdentifierStepCount</code></td>
+<td><code>HKQuantityTypeIdentifierStepCount</code></td>
+<td>Fitness</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">35</td>
+<td>步行不对称百分比</td>
+<td><code>HKQuantityTypeIdentifierWalkingAsymmetryPercentage</code></td>
+<td><code>HKQuantityTypeIdentifierWalkingAsymmetryPercentage</code></td>
+<td>Mobility</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">36</td>
+<td>步行与跑步距离</td>
+<td><code>HKQuantityTypeIdentifierDistanceWalkingRunning</code></td>
+<td><code>HKQuantityTypeIdentifierDistanceWalkingRunning</code></td>
+<td>Fitness</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">37</td>
+<td>步行双脚支撑时间百分比</td>
+<td><code>HKQuantityTypeIdentifierWalkingDoubleSupportPercentage</code></td>
+<td><code>HKQuantityTypeIdentifierWalkingDoubleSupportPercentage</code></td>
+<td>Mobility</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">38</td>
+<td>步行平均心率</td>
+<td><code>HKQuantityTypeIdentifierWalkingHeartRateAverage</code></td>
+<td><code>HKQuantityTypeIdentifierWalkingHeartRateAverage</code></td>
+<td>Heart</td>
+<td>11.0</td>
+<td>4.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">39</td>
+<td>步行步长</td>
+<td><code>HKQuantityTypeIdentifierWalkingStepLength</code></td>
+<td><code>HKQuantityTypeIdentifierWalkingStepLength</code></td>
+<td>Mobility</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">40</td>
+<td>步行稳定性</td>
+<td><code>HKQuantityTypeIdentifierAppleWalkingSteadiness</code></td>
+<td><code>HKQuantityTypeIdentifierAppleWalkingSteadiness</code></td>
+<td>Mobility</td>
+<td>15.0</td>
+<td>8.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">41</td>
+<td>步行速度</td>
+<td><code>HKQuantityTypeIdentifierWalkingSpeed</code></td>
+<td><code>HKQuantityTypeIdentifierWalkingSpeed</code></td>
+<td>Mobility</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">42</td>
+<td>氯化物摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryChloride</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryChloride</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">43</td>
+<td>水下深度</td>
+<td><code>HKQuantityTypeIdentifierUnderwaterDepth</code></td>
+<td><code>HKQuantityTypeIdentifierUnderwaterDepth</code></td>
+<td>Fitness</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">44</td>
+<td>水温</td>
+<td><code>HKQuantityTypeIdentifierWaterTemperature</code></td>
+<td><code>HKQuantityTypeIdentifierWaterTemperature</code></td>
+<td>Other</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">45</td>
+<td>泛酸 B5 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryPantothenicAcid</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryPantothenicAcid</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">46</td>
+<td>活动能量消耗</td>
+<td><code>HKQuantityTypeIdentifierActiveEnergyBurned</code></td>
+<td><code>HKQuantityTypeIdentifierActiveEnergyBurned</code></td>
+<td>Fitness</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">47</td>
+<td>游泳划水次数</td>
+<td><code>HKQuantityTypeIdentifierSwimmingStrokeCount</code></td>
+<td><code>HKQuantityTypeIdentifierSwimmingStrokeCount</code></td>
+<td>Fitness</td>
+<td>10.0</td>
+<td>3.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">48</td>
+<td>游泳距离</td>
+<td><code>HKQuantityTypeIdentifierDistanceSwimming</code></td>
+<td><code>HKQuantityTypeIdentifierDistanceSwimming</code></td>
+<td>Fitness</td>
+<td>10.0</td>
+<td>3.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">49</td>
+<td>滑冰类运动距离</td>
+<td><code>HKQuantityTypeIdentifierDistanceSkatingSports</code></td>
+<td><code>HKQuantityTypeIdentifierDistanceSkatingSports</code></td>
+<td>Fitness</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50</td>
+<td>烟酸 B3 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryNiacin</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryNiacin</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">51</td>
+<td>环境声音暴露</td>
+<td><code>HKQuantityTypeIdentifierEnvironmentalAudioExposure</code></td>
+<td><code>HKQuantityTypeIdentifierEnvironmentalAudioExposure</code></td>
+<td>Hearing Health</td>
+<td>13.0</td>
+<td>6.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">52</td>
+<td>环境声音降低量</td>
+<td><code>HKQuantityTypeIdentifierEnvironmentalSoundReduction</code></td>
+<td><code>HKQuantityTypeIdentifierEnvironmentalSoundReduction</code></td>
+<td>Hearing Health</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">53</td>
+<td>生物素 B7 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryBiotin</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryBiotin</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">54</td>
+<td>用力肺活量 FVC</td>
+<td><code>HKQuantityTypeIdentifierForcedVitalCapacity</code></td>
+<td><code>HKQuantityTypeIdentifierForcedVitalCapacity</code></td>
+<td>Respiratory</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">55</td>
+<td>瘦体重</td>
+<td><code>HKQuantityTypeIdentifierLeanBodyMass</code></td>
+<td><code>HKQuantityTypeIdentifierLeanBodyMass</code></td>
+<td>Body Measurements</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">56</td>
+<td>皮肤电活动</td>
+<td><code>HKQuantityTypeIdentifierElectrodermalActivity</code></td>
+<td><code>HKQuantityTypeIdentifierElectrodermalActivity</code></td>
+<td>Body Measurements</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">57</td>
+<td>睡眠呼吸紊乱指标</td>
+<td><code>HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances</code></td>
+<td><code>HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances</code></td>
+<td>Respiratory</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">58</td>
+<td>睡眠腕温</td>
+<td><code>HKQuantityTypeIdentifierAppleSleepingWristTemperature</code></td>
+<td><code>HKQuantityTypeIdentifierAppleSleepingWristTemperature</code></td>
+<td>Body Measurements</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">59</td>
+<td>硒摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietarySelenium</code></td>
+<td><code>HKQuantityTypeIdentifierDietarySelenium</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">60</td>
+<td>硫胺素 B1 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryThiamin</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryThiamin</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">61</td>
+<td>碘摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryIodine</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryIodine</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">62</td>
+<td>碳水化合物摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryCarbohydrates</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryCarbohydrates</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">63</td>
+<td>磷摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryPhosphorus</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryPhosphorus</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">64</td>
+<td>站立时间</td>
+<td><code>HKQuantityTypeIdentifierAppleStandTime</code></td>
+<td><code>HKQuantityTypeIdentifierAppleStandTime</code></td>
+<td>Fitness</td>
+<td>13.0</td>
+<td>6.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">65</td>
+<td>第一秒用力呼气容积 FEV1</td>
+<td><code>HKQuantityTypeIdentifierForcedExpiratoryVolume1</code></td>
+<td><code>HKQuantityTypeIdentifierForcedExpiratoryVolume1</code></td>
+<td>Respiratory</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">66</td>
+<td>糖摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietarySugar</code></td>
+<td><code>HKQuantityTypeIdentifierDietarySugar</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">67</td>
+<td>紫外线暴露</td>
+<td><code>HKQuantityTypeIdentifierUVExposure</code></td>
+<td><code>HKQuantityTypeIdentifierUVExposure</code></td>
+<td>Other</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">68</td>
+<td>维生素 A 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminA</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminA</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">69</td>
+<td>维生素 B12 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminB12</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminB12</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">70</td>
+<td>维生素 B6 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminB6</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminB6</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">71</td>
+<td>维生素 C 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminC</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminC</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">72</td>
+<td>维生素 D 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminD</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminD</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">73</td>
+<td>维生素 E 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminE</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminE</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">74</td>
+<td>维生素 K 摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminK</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryVitaminK</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">75</td>
+<td>耳机声音暴露</td>
+<td><code>HKQuantityTypeIdentifierHeadphoneAudioExposure</code></td>
+<td><code>HKQuantityTypeIdentifierHeadphoneAudioExposure</code></td>
+<td>Hearing Health</td>
+<td>13.0</td>
+<td>6.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">76</td>
+<td>胆固醇摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryCholesterol</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryCholesterol</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">77</td>
+<td>胰岛素给药量</td>
+<td><code>HKQuantityTypeIdentifierInsulinDelivery</code></td>
+<td><code>HKQuantityTypeIdentifierInsulinDelivery</code></td>
+<td>Other</td>
+<td>11.0</td>
+<td>4.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">78</td>
+<td>腰围</td>
+<td><code>HKQuantityTypeIdentifierWaistCircumference</code></td>
+<td><code>HKQuantityTypeIdentifierWaistCircumference</code></td>
+<td>Body Measurements</td>
+<td>11.0</td>
+<td>4.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">79</td>
+<td>膳食纤维摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryFiber</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryFiber</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">80</td>
+<td>膳食能量摄入</td>
+<td><code>HKQuantityTypeIdentifierDietaryEnergyConsumed</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryEnergyConsumed</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">81</td>
+<td>舒张压</td>
+<td><code>HKQuantityTypeIdentifierBloodPressureDiastolic</code></td>
+<td><code>HKQuantityTypeIdentifierBloodPressureDiastolic</code></td>
+<td>Other</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">82</td>
+<td>蛋白质摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryProtein</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryProtein</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">83</td>
+<td>血氧饱和度</td>
+<td><code>HKQuantityTypeIdentifierOxygenSaturation</code></td>
+<td><code>HKQuantityTypeIdentifierOxygenSaturation</code></td>
+<td>Respiratory</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">84</td>
+<td>血液酒精含量</td>
+<td><code>HKQuantityTypeIdentifierBloodAlcoholContent</code></td>
+<td><code>HKQuantityTypeIdentifierBloodAlcoholContent</code></td>
+<td>Other</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">85</td>
+<td>血糖</td>
+<td><code>HKQuantityTypeIdentifierBloodGlucose</code></td>
+<td><code>HKQuantityTypeIdentifierBloodGlucose</code></td>
+<td>Vital Signs</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">86</td>
+<td>训练用力评分</td>
+<td><code>HKQuantityTypeIdentifierWorkoutEffortScore</code></td>
+<td><code>HKQuantityTypeIdentifierWorkoutEffortScore</code></td>
+<td>Fitness</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">87</td>
+<td>越野滑雪距离</td>
+<td><code>HKQuantityTypeIdentifierDistanceCrossCountrySkiing</code></td>
+<td><code>HKQuantityTypeIdentifierDistanceCrossCountrySkiing</code></td>
+<td>Fitness</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">88</td>
+<td>越野滑雪速度</td>
+<td><code>HKQuantityTypeIdentifierCrossCountrySkiingSpeed</code></td>
+<td><code>HKQuantityTypeIdentifierCrossCountrySkiingSpeed</code></td>
+<td>Fitness</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">89</td>
+<td>跌倒次数</td>
+<td><code>HKQuantityTypeIdentifierNumberOfTimesFallen</code></td>
+<td><code>HKQuantityTypeIdentifierNumberOfTimesFallen</code></td>
+<td>Other</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">90</td>
+<td>跑步功率</td>
+<td><code>HKQuantityTypeIdentifierRunningPower</code></td>
+<td><code>HKQuantityTypeIdentifierRunningPower</code></td>
+<td>Fitness</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">91</td>
+<td>跑步垂直振幅</td>
+<td><code>HKQuantityTypeIdentifierRunningVerticalOscillation</code></td>
+<td><code>HKQuantityTypeIdentifierRunningVerticalOscillation</code></td>
+<td>Mobility</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">92</td>
+<td>跑步步幅</td>
+<td><code>HKQuantityTypeIdentifierRunningStrideLength</code></td>
+<td><code>HKQuantityTypeIdentifierRunningStrideLength</code></td>
+<td>Mobility</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">93</td>
+<td>跑步触地时间</td>
+<td><code>HKQuantityTypeIdentifierRunningGroundContactTime</code></td>
+<td><code>HKQuantityTypeIdentifierRunningGroundContactTime</code></td>
+<td>Mobility</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">94</td>
+<td>跑步速度</td>
+<td><code>HKQuantityTypeIdentifierRunningSpeed</code></td>
+<td><code>HKQuantityTypeIdentifierRunningSpeed</code></td>
+<td>Fitness</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">95</td>
+<td>身体用力程度</td>
+<td><code>HKQuantityTypeIdentifierPhysicalEffort</code></td>
+<td><code>HKQuantityTypeIdentifierPhysicalEffort</code></td>
+<td>Fitness</td>
+<td>17.0</td>
+<td>10.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">96</td>
+<td>身体质量指数 BMI</td>
+<td><code>HKQuantityTypeIdentifierBodyMassIndex</code></td>
+<td><code>HKQuantityTypeIdentifierBodyMassIndex</code></td>
+<td>Body Measurements</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">97</td>
+<td>身高</td>
+<td><code>HKQuantityTypeIdentifierHeight</code></td>
+<td><code>HKQuantityTypeIdentifierHeight</code></td>
+<td>Body Measurements</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">98</td>
+<td>轮椅推动次数</td>
+<td><code>HKQuantityTypeIdentifierPushCount</code></td>
+<td><code>HKQuantityTypeIdentifierPushCount</code></td>
+<td>Fitness</td>
+<td>10.0</td>
+<td>3.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">99</td>
+<td>轮椅距离</td>
+<td><code>HKQuantityTypeIdentifierDistanceWheelchair</code></td>
+<td><code>HKQuantityTypeIdentifierDistanceWheelchair</code></td>
+<td>Fitness</td>
+<td>10.0</td>
+<td>3.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100</td>
+<td>酒精饮品份数</td>
+<td><code>HKQuantityTypeIdentifierNumberOfAlcoholicBeverages</code></td>
+<td><code>HKQuantityTypeIdentifierNumberOfAlcoholicBeverages</code></td>
+<td>Other</td>
+<td>15.0</td>
+<td>8.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">101</td>
+<td>钙摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryCalcium</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryCalcium</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">102</td>
+<td>钠摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietarySodium</code></td>
+<td><code>HKQuantityTypeIdentifierDietarySodium</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">103</td>
+<td>钼摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryMolybdenum</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryMolybdenum</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">104</td>
+<td>钾摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryPotassium</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryPotassium</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">105</td>
+<td>铁摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryIron</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryIron</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">106</td>
+<td>铜摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryCopper</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryCopper</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">107</td>
+<td>铬摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryChromium</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryChromium</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">108</td>
+<td>锌摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryZinc</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryZinc</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">109</td>
+<td>锰摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryManganese</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryManganese</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">110</td>
+<td>锻炼时间</td>
+<td><code>HKQuantityTypeIdentifierAppleExerciseTime</code></td>
+<td><code>HKQuantityTypeIdentifierAppleExerciseTime</code></td>
+<td>Fitness</td>
+<td>9.3</td>
+<td>2.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">111</td>
+<td>镁摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryMagnesium</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryMagnesium</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">112</td>
+<td>静息心率</td>
+<td><code>HKQuantityTypeIdentifierRestingHeartRate</code></td>
+<td><code>HKQuantityTypeIdentifierRestingHeartRate</code></td>
+<td>Heart</td>
+<td>11.0</td>
+<td>4.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">113</td>
+<td>静息能量消耗</td>
+<td><code>HKQuantityTypeIdentifierBasalEnergyBurned</code></td>
+<td><code>HKQuantityTypeIdentifierBasalEnergyBurned</code></td>
+<td>Fitness</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">114</td>
+<td>饮水摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryWater</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryWater</code></td>
+<td>Nutrition</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">115</td>
+<td>饱和脂肪摄入量</td>
+<td><code>HKQuantityTypeIdentifierDietaryFatSaturated</code></td>
+<td><code>HKQuantityTypeIdentifierDietaryFatSaturated</code></td>
+<td>Nutrition</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">116</td>
+<td>骑行功率</td>
+<td><code>HKQuantityTypeIdentifierCyclingPower</code></td>
+<td><code>HKQuantityTypeIdentifierCyclingPower</code></td>
+<td>Fitness</td>
+<td>17.0</td>
+<td>10.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">117</td>
+<td>骑行功能性阈值功率 FTP</td>
+<td><code>HKQuantityTypeIdentifierCyclingFunctionalThresholdPower</code></td>
+<td><code>HKQuantityTypeIdentifierCyclingFunctionalThresholdPower</code></td>
+<td>Fitness</td>
+<td>17.0</td>
+<td>10.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">118</td>
+<td>骑行距离</td>
+<td><code>HKQuantityTypeIdentifierDistanceCycling</code></td>
+<td><code>HKQuantityTypeIdentifierDistanceCycling</code></td>
+<td>Fitness</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">119</td>
+<td>骑行踏频</td>
+<td><code>HKQuantityTypeIdentifierCyclingCadence</code></td>
+<td><code>HKQuantityTypeIdentifierCyclingCadence</code></td>
+<td>Fitness</td>
+<td>17.0</td>
+<td>10.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">120</td>
+<td>骑行速度</td>
+<td><code>HKQuantityTypeIdentifierCyclingSpeed</code></td>
+<td><code>HKQuantityTypeIdentifierCyclingSpeed</code></td>
+<td>Fitness</td>
+<td>17.0</td>
+<td>10.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">121</td>
+<td>高山滑雪及单板等下坡雪上运动距离</td>
+<td><code>HKQuantityTypeIdentifierDistanceDownhillSnowSports</code></td>
+<td><code>HKQuantityTypeIdentifierDistanceDownhillSnowSports</code></td>
+<td>Fitness</td>
+<td>11.2</td>
+<td>4.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="分类症状与事件72-项">分类、症状与事件（72 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">序号</th>
+<th>中文名</th>
+<th>key</th>
+<th>identifier</th>
+<th>分组</th>
+<th>iOS 最低</th>
+<th>watchOS 最低</th>
+<th>watchOS 禁止</th>
+<th>实现状态</th>
+<th style="text-align: center;">默认启用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>下背痛</td>
+<td><code>HKCategoryTypeIdentifierLowerBackPain</code></td>
+<td><code>HKCategoryTypeIdentifierLowerBackPain</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>乳房疼痛</td>
+<td><code>HKCategoryTypeIdentifierBreastPain</code></td>
+<td><code>HKCategoryTypeIdentifierBreastPain</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>低心率事件</td>
+<td><code>HKCategoryTypeIdentifierLowHeartRateEvent</code></td>
+<td><code>HKCategoryTypeIdentifierLowHeartRateEvent</code></td>
+<td>Heart</td>
+<td>12.2</td>
+<td>5.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>低心肺适能事件</td>
+<td><code>HKCategoryTypeIdentifierLowCardioFitnessEvent</code></td>
+<td><code>HKCategoryTypeIdentifierLowCardioFitnessEvent</code></td>
+<td>Heart</td>
+<td>14.3</td>
+<td>7.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>便秘</td>
+<td><code>HKCategoryTypeIdentifierConstipation</code></td>
+<td><code>HKCategoryTypeIdentifierConstipation</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>全身疼痛</td>
+<td><code>HKCategoryTypeIdentifierGeneralizedBodyAche</code></td>
+<td><code>HKCategoryTypeIdentifierGeneralizedBodyAche</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>刷牙事件</td>
+<td><code>HKCategoryTypeIdentifierToothbrushingEvent</code></td>
+<td><code>HKCategoryTypeIdentifierToothbrushingEvent</code></td>
+<td>Other</td>
+<td>13.0</td>
+<td>6.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>发热</td>
+<td><code>HKCategoryTypeIdentifierFever</code></td>
+<td><code>HKCategoryTypeIdentifierFever</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>呕吐</td>
+<td><code>HKCategoryTypeIdentifierVomiting</code></td>
+<td><code>HKCategoryTypeIdentifierVomiting</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>味觉丧失</td>
+<td><code>HKCategoryTypeIdentifierLossOfTaste</code></td>
+<td><code>HKCategoryTypeIdentifierLossOfTaste</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td>咳嗽</td>
+<td><code>HKCategoryTypeIdentifierCoughing</code></td>
+<td><code>HKCategoryTypeIdentifierCoughing</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td>咽痛</td>
+<td><code>HKCategoryTypeIdentifierSoreThroat</code></td>
+<td><code>HKCategoryTypeIdentifierSoreThroat</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td>哺乳记录</td>
+<td><code>HKCategoryTypeIdentifierLactation</code></td>
+<td><code>HKCategoryTypeIdentifierLactation</code></td>
+<td>Reproductive Health</td>
+<td>14.3</td>
+<td>7.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td>喘鸣</td>
+<td><code>HKCategoryTypeIdentifierWheezing</code></td>
+<td><code>HKCategoryTypeIdentifierWheezing</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td>嗅觉丧失</td>
+<td><code>HKCategoryTypeIdentifierLossOfSmell</code></td>
+<td><code>HKCategoryTypeIdentifierLossOfSmell</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td>头晕</td>
+<td><code>HKCategoryTypeIdentifierDizziness</code></td>
+<td><code>HKCategoryTypeIdentifierDizziness</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td>头痛</td>
+<td><code>HKCategoryTypeIdentifierHeadache</code></td>
+<td><code>HKCategoryTypeIdentifierHeadache</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">18</td>
+<td>妊娠后出血</td>
+<td><code>HKCategoryTypeIdentifierBleedingAfterPregnancy</code></td>
+<td><code>HKCategoryTypeIdentifierBleedingAfterPregnancy</code></td>
+<td>Reproductive Health</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">19</td>
+<td>妊娠期出血</td>
+<td><code>HKCategoryTypeIdentifierBleedingDuringPregnancy</code></td>
+<td><code>HKCategoryTypeIdentifierBleedingDuringPregnancy</code></td>
+<td>Reproductive Health</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20</td>
+<td>妊娠测试结果</td>
+<td><code>HKCategoryTypeIdentifierPregnancyTestResult</code></td>
+<td><code>HKCategoryTypeIdentifierPregnancyTestResult</code></td>
+<td>Reproductive Health</td>
+<td>15.0</td>
+<td>8.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">21</td>
+<td>妊娠记录</td>
+<td><code>HKCategoryTypeIdentifierPregnancy</code></td>
+<td><code>HKCategoryTypeIdentifierPregnancy</code></td>
+<td>Reproductive Health</td>
+<td>14.3</td>
+<td>7.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">22</td>
+<td>孕酮测试结果</td>
+<td><code>HKCategoryTypeIdentifierProgesteroneTestResult</code></td>
+<td><code>HKCategoryTypeIdentifierProgesteroneTestResult</code></td>
+<td>Reproductive Health</td>
+<td>15.0</td>
+<td>8.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">23</td>
+<td>宫颈黏液质量</td>
+<td><code>HKCategoryTypeIdentifierCervicalMucusQuality</code></td>
+<td><code>HKCategoryTypeIdentifierCervicalMucusQuality</code></td>
+<td>Reproductive Health</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">24</td>
+<td>寒战</td>
+<td><code>HKCategoryTypeIdentifierChills</code></td>
+<td><code>HKCategoryTypeIdentifierChills</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">25</td>
+<td>尿失禁</td>
+<td><code>HKCategoryTypeIdentifierBladderIncontinence</code></td>
+<td><code>HKCategoryTypeIdentifierBladderIncontinence</code></td>
+<td>Symptoms</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">26</td>
+<td>心律不齐事件</td>
+<td><code>HKCategoryTypeIdentifierIrregularHeartRhythmEvent</code></td>
+<td><code>HKCategoryTypeIdentifierIrregularHeartRhythmEvent</code></td>
+<td>Heart</td>
+<td>12.2</td>
+<td>5.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">27</td>
+<td>心跳加速 强烈心搏或心悸</td>
+<td><code>HKCategoryTypeIdentifierRapidPoundingOrFlutteringHeartbeat</code></td>
+<td><code>HKCategoryTypeIdentifierRapidPoundingOrFlutteringHeartbeat</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">28</td>
+<td>性活动记录</td>
+<td><code>HKCategoryTypeIdentifierSexualActivity</code></td>
+<td><code>HKCategoryTypeIdentifierSexualActivity</code></td>
+<td>Reproductive Health</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">29</td>
+<td>恶心</td>
+<td><code>HKCategoryTypeIdentifierNausea</code></td>
+<td><code>HKCategoryTypeIdentifierNausea</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">30</td>
+<td>情绪变化</td>
+<td><code>HKCategoryTypeIdentifierMoodChanges</code></td>
+<td><code>HKCategoryTypeIdentifierMoodChanges</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">31</td>
+<td>持续经间期出血</td>
+<td><code>HKCategoryTypeIdentifierPersistentIntermenstrualBleeding</code></td>
+<td><code>HKCategoryTypeIdentifierPersistentIntermenstrualBleeding</code></td>
+<td>Reproductive Health</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">32</td>
+<td>排卵测试结果</td>
+<td><code>HKCategoryTypeIdentifierOvulationTestResult</code></td>
+<td><code>HKCategoryTypeIdentifierOvulationTestResult</code></td>
+<td>Reproductive Health</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">33</td>
+<td>旧版声音暴露事件 已弃用</td>
+<td><code>HKCategoryTypeIdentifierAudioExposureEvent</code></td>
+<td><code>HKCategoryTypeIdentifierAudioExposureEvent</code></td>
+<td>Medication Tracking</td>
+<td>13.0</td>
+<td>6.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">34</td>
+<td>晕厥</td>
+<td><code>HKCategoryTypeIdentifierFainting</code></td>
+<td><code>HKCategoryTypeIdentifierFainting</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">35</td>
+<td>月经周期不规律</td>
+<td><code>HKCategoryTypeIdentifierIrregularMenstrualCycles</code></td>
+<td><code>HKCategoryTypeIdentifierIrregularMenstrualCycles</code></td>
+<td>Reproductive Health</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">36</td>
+<td>月经周期稀发</td>
+<td><code>HKCategoryTypeIdentifierInfrequentMenstrualCycles</code></td>
+<td><code>HKCategoryTypeIdentifierInfrequentMenstrualCycles</code></td>
+<td>Reproductive Health</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">37</td>
+<td>正念练习时段</td>
+<td><code>HKCategoryTypeIdentifierMindfulSession</code></td>
+<td><code>HKCategoryTypeIdentifierMindfulSession</code></td>
+<td>Mental Wellbeing</td>
+<td>10.0</td>
+<td>3.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">38</td>
+<td>步行稳定性事件</td>
+<td><code>HKCategoryTypeIdentifierAppleWalkingSteadinessEvent</code></td>
+<td><code>HKCategoryTypeIdentifierAppleWalkingSteadinessEvent</code></td>
+<td>Mobility</td>
+<td>15.0</td>
+<td>8.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">39</td>
+<td>气短</td>
+<td><code>HKCategoryTypeIdentifierShortnessOfBreath</code></td>
+<td><code>HKCategoryTypeIdentifierShortnessOfBreath</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">40</td>
+<td>洗手事件</td>
+<td><code>HKCategoryTypeIdentifierHandwashingEvent</code></td>
+<td><code>HKCategoryTypeIdentifierHandwashingEvent</code></td>
+<td>Other</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">41</td>
+<td>流鼻涕</td>
+<td><code>HKCategoryTypeIdentifierRunnyNose</code></td>
+<td><code>HKCategoryTypeIdentifierRunnyNose</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">42</td>
+<td>漏搏感</td>
+<td><code>HKCategoryTypeIdentifierSkippedHeartbeat</code></td>
+<td><code>HKCategoryTypeIdentifierSkippedHeartbeat</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">43</td>
+<td>潮热</td>
+<td><code>HKCategoryTypeIdentifierHotFlashes</code></td>
+<td><code>HKCategoryTypeIdentifierHotFlashes</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">44</td>
+<td>烧心</td>
+<td><code>HKCategoryTypeIdentifierHeartburn</code></td>
+<td><code>HKCategoryTypeIdentifierHeartburn</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">45</td>
+<td>环境声音暴露事件</td>
+<td><code>HKCategoryTypeIdentifierEnvironmentalAudioExposureEvent</code></td>
+<td><code>HKCategoryTypeIdentifierEnvironmentalAudioExposureEvent</code></td>
+<td>Hearing Health</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">46</td>
+<td>疲劳</td>
+<td><code>HKCategoryTypeIdentifierFatigue</code></td>
+<td><code>HKCategoryTypeIdentifierFatigue</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">47</td>
+<td>痤疮</td>
+<td><code>HKCategoryTypeIdentifierAcne</code></td>
+<td><code>HKCategoryTypeIdentifierAcne</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">48</td>
+<td>皮肤干燥</td>
+<td><code>HKCategoryTypeIdentifierDrySkin</code></td>
+<td><code>HKCategoryTypeIdentifierDrySkin</code></td>
+<td>Symptoms</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">49</td>
+<td>盆腔疼痛</td>
+<td><code>HKCategoryTypeIdentifierPelvicPain</code></td>
+<td><code>HKCategoryTypeIdentifierPelvicPain</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50</td>
+<td>盗汗</td>
+<td><code>HKCategoryTypeIdentifierNightSweats</code></td>
+<td><code>HKCategoryTypeIdentifierNightSweats</code></td>
+<td>Symptoms</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">51</td>
+<td>睡眠变化</td>
+<td><code>HKCategoryTypeIdentifierSleepChanges</code></td>
+<td><code>HKCategoryTypeIdentifierSleepChanges</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">52</td>
+<td>睡眠呼吸暂停通知事件</td>
+<td><code>HKCategoryTypeIdentifierSleepApneaEvent</code></td>
+<td><code>HKCategoryTypeIdentifierSleepApneaEvent</code></td>
+<td>Respiratory</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">53</td>
+<td>睡眠状态区间及分期</td>
+<td><code>HKCategoryTypeIdentifierSleepAnalysis</code></td>
+<td><code>HKCategoryTypeIdentifierSleepAnalysis</code></td>
+<td>Sleep</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">54</td>
+<td>经期延长</td>
+<td><code>HKCategoryTypeIdentifierProlongedMenstrualPeriods</code></td>
+<td><code>HKCategoryTypeIdentifierProlongedMenstrualPeriods</code></td>
+<td>Reproductive Health</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">55</td>
+<td>经量</td>
+<td><code>HKCategoryTypeIdentifierMenstrualFlow</code></td>
+<td><code>HKCategoryTypeIdentifierMenstrualFlow</code></td>
+<td>Reproductive Health</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">56</td>
+<td>经间期出血</td>
+<td><code>HKCategoryTypeIdentifierIntermenstrualBleeding</code></td>
+<td><code>HKCategoryTypeIdentifierIntermenstrualBleeding</code></td>
+<td>Reproductive Health</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">57</td>
+<td>绝经后出血</td>
+<td><code>HKCategoryTypeIdentifierBleedingAfterMenopause</code></td>
+<td><code>HKCategoryTypeIdentifierBleedingAfterMenopause</code></td>
+<td>Reproductive Health</td>
+<td>27.0</td>
+<td>27.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">58</td>
+<td>绝经状态</td>
+<td><code>HKCategoryTypeIdentifierMenopausalState</code></td>
+<td><code>HKCategoryTypeIdentifierMenopausalState</code></td>
+<td>Reproductive Health</td>
+<td>27.0</td>
+<td>27.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">59</td>
+<td>耳机声音暴露事件</td>
+<td><code>HKCategoryTypeIdentifierHeadphoneAudioExposureEvent</code></td>
+<td><code>HKCategoryTypeIdentifierHeadphoneAudioExposureEvent</code></td>
+<td>Hearing Health</td>
+<td>14.2</td>
+<td>7.1</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">60</td>
+<td>胸闷或胸痛</td>
+<td><code>HKCategoryTypeIdentifierChestTightnessOrPain</code></td>
+<td><code>HKCategoryTypeIdentifierChestTightnessOrPain</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">61</td>
+<td>脱发</td>
+<td><code>HKCategoryTypeIdentifierHairLoss</code></td>
+<td><code>HKCategoryTypeIdentifierHairLoss</code></td>
+<td>Symptoms</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">62</td>
+<td>腹泻</td>
+<td><code>HKCategoryTypeIdentifierDiarrhea</code></td>
+<td><code>HKCategoryTypeIdentifierDiarrhea</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">63</td>
+<td>腹胀</td>
+<td><code>HKCategoryTypeIdentifierBloating</code></td>
+<td><code>HKCategoryTypeIdentifierBloating</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">64</td>
+<td>腹部绞痛</td>
+<td><code>HKCategoryTypeIdentifierAbdominalCramps</code></td>
+<td><code>HKCategoryTypeIdentifierAbdominalCramps</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">65</td>
+<td>记忆疏漏</td>
+<td><code>HKCategoryTypeIdentifierMemoryLapse</code></td>
+<td><code>HKCategoryTypeIdentifierMemoryLapse</code></td>
+<td>Symptoms</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">66</td>
+<td>达标站立小时记录</td>
+<td><code>HKCategoryTypeIdentifierAppleStandHour</code></td>
+<td><code>HKCategoryTypeIdentifierAppleStandHour</code></td>
+<td>Fitness</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">67</td>
+<td>避孕方式使用记录</td>
+<td><code>HKCategoryTypeIdentifierContraceptive</code></td>
+<td><code>HKCategoryTypeIdentifierContraceptive</code></td>
+<td>Reproductive Health</td>
+<td>14.3</td>
+<td>7.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">68</td>
+<td>阴道干燥</td>
+<td><code>HKCategoryTypeIdentifierVaginalDryness</code></td>
+<td><code>HKCategoryTypeIdentifierVaginalDryness</code></td>
+<td>Symptoms</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">69</td>
+<td>食欲变化</td>
+<td><code>HKCategoryTypeIdentifierAppetiteChanges</code></td>
+<td><code>HKCategoryTypeIdentifierAppetiteChanges</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">70</td>
+<td>高心率事件</td>
+<td><code>HKCategoryTypeIdentifierHighHeartRateEvent</code></td>
+<td><code>HKCategoryTypeIdentifierHighHeartRateEvent</code></td>
+<td>Heart</td>
+<td>12.2</td>
+<td>5.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">71</td>
+<td>高血压通知事件</td>
+<td><code>HKCategoryTypeIdentifierHypertensionEvent</code></td>
+<td><code>HKCategoryTypeIdentifierHypertensionEvent</code></td>
+<td>Heart</td>
+<td>26.2</td>
+<td>26.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">72</td>
+<td>鼻窦充血</td>
+<td><code>HKCategoryTypeIdentifierSinusCongestion</code></td>
+<td><code>HKCategoryTypeIdentifierSinusCongestion</code></td>
+<td>Symptoms</td>
+<td>13.6</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="基本特征6-项">基本特征（6 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">序号</th>
+<th>中文名</th>
+<th>key</th>
+<th>identifier</th>
+<th>分组</th>
+<th>iOS 最低</th>
+<th>watchOS 最低</th>
+<th>watchOS 禁止</th>
+<th>实现状态</th>
+<th style="text-align: center;">默认启用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>Fitzpatrick 皮肤分型</td>
+<td><code>HKCharacteristicTypeIdentifierFitzpatrickSkinType</code></td>
+<td><code>HKCharacteristicTypeIdentifierFitzpatrickSkinType</code></td>
+<td>Me</td>
+<td>9.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>出生日期</td>
+<td><code>HKCharacteristicTypeIdentifierDateOfBirth</code></td>
+<td><code>HKCharacteristicTypeIdentifierDateOfBirth</code></td>
+<td>Me</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>活动目标模式</td>
+<td><code>HKCharacteristicTypeIdentifierActivityMoveMode</code></td>
+<td><code>HKCharacteristicTypeIdentifierActivityMoveMode</code></td>
+<td>Me</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>生理性别</td>
+<td><code>HKCharacteristicTypeIdentifierBiologicalSex</code></td>
+<td><code>HKCharacteristicTypeIdentifierBiologicalSex</code></td>
+<td>Me</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>血型</td>
+<td><code>HKCharacteristicTypeIdentifierBloodType</code></td>
+<td><code>HKCharacteristicTypeIdentifierBloodType</code></td>
+<td>Me</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>轮椅使用情况</td>
+<td><code>HKCharacteristicTypeIdentifierWheelchairUse</code></td>
+<td><code>HKCharacteristicTypeIdentifierWheelchairUse</code></td>
+<td>Me</td>
+<td>10.0</td>
+<td>3.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="组合记录2-项">组合记录（2 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">序号</th>
+<th>中文名</th>
+<th>key</th>
+<th>identifier</th>
+<th>分组</th>
+<th>iOS 最低</th>
+<th>watchOS 最低</th>
+<th>watchOS 禁止</th>
+<th>实现状态</th>
+<th style="text-align: center;">默认启用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>血压组合记录</td>
+<td><code>HKCorrelationTypeIdentifierBloodPressure</code></td>
+<td><code>HKCorrelationTypeIdentifierBloodPressure</code></td>
+<td>Heart</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现（随父对象授权）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>食物组合记录</td>
+<td><code>HKCorrelationTypeIdentifierFood</code></td>
+<td><code>HKCorrelationTypeIdentifierFood</code></td>
+<td>Other</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现（随父对象授权）</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="临床文档1-项">临床文档（1 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">序号</th>
+<th>中文名</th>
+<th>key</th>
+<th>identifier</th>
+<th>分组</th>
+<th>iOS 最低</th>
+<th>watchOS 最低</th>
+<th>watchOS 禁止</th>
+<th>实现状态</th>
+<th style="text-align: center;">默认启用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>CDA 临床文档</td>
+<td><code>HKDocumentTypeIdentifierCDA</code></td>
+<td><code>HKDocumentTypeIdentifierCDA</code></td>
+<td>Clinical Documents</td>
+<td>10.0</td>
+<td>3.0</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="心理量表2-项">心理量表（2 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">序号</th>
+<th>中文名</th>
+<th>key</th>
+<th>identifier</th>
+<th>分组</th>
+<th>iOS 最低</th>
+<th>watchOS 最低</th>
+<th>watchOS 禁止</th>
+<th>实现状态</th>
+<th style="text-align: center;">默认启用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>GAD7 焦虑量表结果</td>
+<td><code>HKScoredAssessmentTypeIdentifierGAD7</code></td>
+<td><code>HKScoredAssessmentTypeIdentifierGAD7</code></td>
+<td>Mental Wellbeing</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>PHQ9 抑郁量表结果</td>
+<td><code>HKScoredAssessmentTypeIdentifierPHQ9</code></td>
+<td><code>HKScoredAssessmentTypeIdentifierPHQ9</code></td>
+<td>Mental Wellbeing</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="临床记录fhir9-项">临床记录（FHIR）（9 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">序号</th>
+<th>中文名</th>
+<th>key</th>
+<th>identifier</th>
+<th>分组</th>
+<th>iOS 最低</th>
+<th>watchOS 最低</th>
+<th>watchOS 禁止</th>
+<th>实现状态</th>
+<th style="text-align: center;">默认启用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>临床生命体征记录</td>
+<td><code>HKClinicalTypeIdentifierVitalSignRecord</code></td>
+<td><code>HKClinicalTypeIdentifierVitalSignRecord</code></td>
+<td>Clinical Records</td>
+<td>12.0</td>
+<td>5.0</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>临床用药记录</td>
+<td><code>HKClinicalTypeIdentifierMedicationRecord</code></td>
+<td><code>HKClinicalTypeIdentifierMedicationRecord</code></td>
+<td>Clinical Records</td>
+<td>12.0</td>
+<td>5.0</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>临床笔记</td>
+<td><code>HKClinicalTypeIdentifierClinicalNoteRecord</code></td>
+<td><code>HKClinicalTypeIdentifierClinicalNoteRecord</code></td>
+<td>Clinical Records</td>
+<td>16.4</td>
+<td>9.4</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>医疗保险覆盖记录</td>
+<td><code>HKClinicalTypeIdentifierCoverageRecord</code></td>
+<td><code>HKClinicalTypeIdentifierCoverageRecord</code></td>
+<td>Clinical Records</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>医疗操作记录</td>
+<td><code>HKClinicalTypeIdentifierProcedureRecord</code></td>
+<td><code>HKClinicalTypeIdentifierProcedureRecord</code></td>
+<td>Clinical Records</td>
+<td>12.0</td>
+<td>5.0</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>检验检查结果</td>
+<td><code>HKClinicalTypeIdentifierLabResultRecord</code></td>
+<td><code>HKClinicalTypeIdentifierLabResultRecord</code></td>
+<td>Clinical Records</td>
+<td>12.0</td>
+<td>5.0</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>疫苗接种记录</td>
+<td><code>HKClinicalTypeIdentifierImmunizationRecord</code></td>
+<td><code>HKClinicalTypeIdentifierImmunizationRecord</code></td>
+<td>Clinical Records</td>
+<td>12.0</td>
+<td>5.0</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>疾病 问题及诊断记录</td>
+<td><code>HKClinicalTypeIdentifierConditionRecord</code></td>
+<td><code>HKClinicalTypeIdentifierConditionRecord</code></td>
+<td>Clinical Records</td>
+<td>12.0</td>
+<td>5.0</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>过敏及不耐受记录</td>
+<td><code>HKClinicalTypeIdentifierAllergyRecord</code></td>
+<td><code>HKClinicalTypeIdentifierAllergyRecord</code></td>
+<td>Clinical Records</td>
+<td>12.0</td>
+<td>5.0</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="特殊对象12-项">特殊对象（12 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">序号</th>
+<th>中文名</th>
+<th>key</th>
+<th>identifier</th>
+<th>分组</th>
+<th>iOS 最低</th>
+<th>watchOS 最低</th>
+<th>watchOS 禁止</th>
+<th>实现状态</th>
+<th style="text-align: center;">默认启用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td>健康样本附件</td>
+<td><code>special.attachment</code></td>
+<td><code>special.attachment</code></td>
+<td>特殊对象</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现（按需）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td>可验证临床凭证</td>
+<td><code>special.verifiableClinicalRecord</code></td>
+<td><code>special.verifiableClinicalRecord</code></td>
+<td>特殊对象</td>
+<td>15.0</td>
+<td>—</td>
+<td>是</td>
+<td>已实现（需特殊权限）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td>听力图</td>
+<td><code>special.audiogram</code></td>
+<td><code>special.audiogram</code></td>
+<td>特殊对象</td>
+<td>13.0</td>
+<td>6.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td>心搏序列</td>
+<td><code>special.heartbeatSeries</code></td>
+<td><code>HKDataTypeIdentifierHeartbeatSeries</code></td>
+<td>特殊对象</td>
+<td>13.0</td>
+<td>6.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td>心理状态</td>
+<td><code>special.stateOfMind</code></td>
+<td><code>HKDataTypeIdentifierStateOfMind</code></td>
+<td>特殊对象</td>
+<td>18.0</td>
+<td>11.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td>心电图 ECG</td>
+<td><code>special.electrocardiogram</code></td>
+<td><code>special.electrocardiogram</code></td>
+<td>特殊对象</td>
+<td>14.0</td>
+<td>7.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td>每日活动摘要</td>
+<td><code>special.activitySummary</code></td>
+<td><code>special.activitySummary</code></td>
+<td>特殊对象</td>
+<td>9.3</td>
+<td>2.2</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td>用户药物记录</td>
+<td><code>special.userAnnotatedMedication</code></td>
+<td><code>HKDataTypeIdentifierUserAnnotatedMedicationConcept</code></td>
+<td>特殊对象</td>
+<td>26.0</td>
+<td>26.0</td>
+<td>否</td>
+<td>已实现（需新系统）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td>用药给药事件</td>
+<td><code>special.medicationDoseEvent</code></td>
+<td><code>HKMedicationDoseEventTypeIdentifierMedicationDoseEvent</code></td>
+<td>特殊对象</td>
+<td>26.0</td>
+<td>26.0</td>
+<td>否</td>
+<td>已实现（需新系统）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td>视力处方</td>
+<td><code>special.visionPrescription</code></td>
+<td><code>HKVisionPrescriptionTypeIdentifier</code></td>
+<td>特殊对象</td>
+<td>16.0</td>
+<td>9.0</td>
+<td>否</td>
+<td>已实现（逐对象授权）</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td>训练</td>
+<td><code>special.workout</code></td>
+<td><code>HKWorkoutTypeIdentifier</code></td>
+<td>特殊对象</td>
+<td>8.0</td>
+<td>2.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td>训练路线</td>
+<td><code>special.workoutRoute</code></td>
+<td><code>HKWorkoutRouteTypeIdentifier</code></td>
+<td>特殊对象</td>
+<td>11.0</td>
+<td>4.0</td>
+<td>否</td>
+<td>已实现</td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table>
+<h2 id="四家族汇总">四、家族汇总</h2>
+<table>
+<thead>
+<tr class="header">
+<th>家族</th>
+<th style="text-align: right;">条目数</th>
+<th style="text-align: right;">默认启用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>数值指标</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td>分类、症状与事件</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td>基本特征</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>组合记录</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>临床文档</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>心理量表</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>临床记录（FHIR）</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>特殊对象</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td><strong>合计</strong></td>
+<td style="text-align: right;"><strong>225</strong></td>
+<td style="text-align: right;"><strong>11</strong></td>
+</tr>
+</tbody>
+</table>

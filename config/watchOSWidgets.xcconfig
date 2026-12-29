@@ -1,0 +1,34 @@
+// 手表表盘 complication（WidgetKit extension）的共享配置。
+//
+// 目标：让 HealthCollectorWatch 拥有表盘 complication。
+// 原因：watchOS 只在 App 有表盘 complication 时才给它后台刷新预算，
+// 这是本版后台自动采集唯一的官方资格路径（见报告 033 §5.10）。
+//
+// complication 只显示文案与图标，不显示任何健康数值；
+// 免费个人签名 7 天到期需重签。
+// 011f：与手表 App 共享只读状态快照（App Group）。
+
+SDKROOT = watchos
+SUPPORTED_PLATFORMS = "watchos watchsimulator"
+WATCHOS_DEPLOYMENT_TARGET = 10.0
+TARGETED_DEVICE_FAMILY = 4
+
+SWIFT_VERSION = 5.0
+SWIFT_STRICT_CONCURRENCY = minimal
+
+// App extension 必须并入手表 App，不参与 Install。
+SKIP_INSTALL = YES
+APPLICATION_EXTENSION_API_ONLY = YES
+
+HEALTH_COMPANION_BUNDLE_ID = com.example.HealthCollector
+PRODUCT_BUNDLE_IDENTIFIER = $(HEALTH_COMPANION_BUNDLE_ID).watchkitapp.widgets
+PRODUCT_NAME = $(TARGET_NAME)
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+INFOPLIST_FILE = config/HealthCollectorWatchWidgets-Info.plist
+GENERATE_INFOPLIST_FILE = NO
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_ENTITLEMENTS = config/HealthCollectorWatchWidgets.entitlements
+
+LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks @executable_path/../../../../Frameworks"

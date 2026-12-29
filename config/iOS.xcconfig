@@ -1,0 +1,37 @@
+// 真实 iOS App target 的共享配置。
+//
+// 工程 target 的 Base Configuration 显式引用本文件（见 project.pbxproj 的
+// baseConfigurationReference）。Team 与个人签名不写入这里，由每位开发者在
+// Xcode 中自行选择。临时开发 bundle id 必须在使用前改成唯一值，否则无法在
+// 真机签名或会与其他人冲突。
+//
+// 刻意不写入 DEVELOPMENT_TEAM、证书、Provisioning Profile 等个人签名信息，
+// 也不全局关闭签名。刻意不预启用 CloudKit 或 HealthKit 写入能力。
+
+// 最低部署版本：SwiftData 要求 iOS 17。
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+
+// 首阶段只有 iPhone；iPad 与 watchOS 客户端延后。
+TARGETED_DEVICE_FAMILY = 1
+
+// 使用已安装 Swift 6.4.2 编译器支持的 Swift 5 语言模式，降低新并发检查带来的迁移噪音。
+SWIFT_VERSION = 5.0
+SWIFT_STRICT_CONCURRENCY = minimal
+
+// 临时开发标识。真机安装前必须改成你自己的唯一 bundle id（例如
+// com.yourname.healthcollector）。不得用本值声称已完成签名或安装。
+PRODUCT_BUNDLE_IDENTIFIER = com.example.HealthCollector
+
+PRODUCT_NAME = $(TARGET_NAME)
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// 工程显式引用真实 Info.plist 与只读 HealthKit entitlement（含 background-delivery）。
+INFOPLIST_FILE = config/HealthCollector-Info.plist
+CODE_SIGN_ENTITLEMENTS = config/HealthCollector.entitlements
+GENERATE_INFOPLIST_FILE = NO
+
+// 不自动配置 HealthKit capability 的写入侧；entitlement 中只有 healthkit 与
+// healthkit.background-delivery，没有写用途字符串，也没有 CloudKit。
+// background-delivery 仍需 provisioning profile 支持；未获批时 App 会显示 enableFailed。
+CODE_SIGN_STYLE = Automatic
